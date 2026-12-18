@@ -229,6 +229,27 @@ async function execute(query: Query, action: LifecycleAction, payload: string, a
       await audit(query, actors, 'results.publish', `${n} ballots`);
       return;
     }
+    case 'reset_votes':
+    case 'reset_all': {
+      if (phase === 'open') throw new Error('Close voting before resetting.');
+      const [{ n }] = await query<{ n: number }>('select count(*)::int as n from receipts');
+      await query('delete from votes');
+      await query('delete from receipts');
+      await query('delete from tokens');
+      await query('update voters set code_issued = false');
+      await query("update pending_actions set status='cancelled' where status='pending'");
+      if (action === 'reset_all') {
+        await query('delete from candidates');
+        await query('delete from positions');
+        await query('delete from voters');
+        await query("update election set status='setup', published_at=null, opens_at=null, closes_at=null, title='LJLA Vanguards Class Election', threshold_pct=50, threshold_basis='valid' where id=1");
+        await audit(query, actors, 'election.reset_all', `Full reset: ballot, voter roll, settings and ${n} ballot(s) cleared. Team and audit log kept.`);
+      } else {
+        await query("update election set status='setup', published_at=null where id=1");
+        await audit(query, actors, 'election.reset_votes', `${n} ballot(s) and all voting codes cleared. Ballot, voter roll and settings kept; election unlocked.`);
+      }
+      return;
+    }
   }
 }
 
@@ -236,6 +257,7 @@ export async function requestAction(fd: FormData) {
   const a = await requireOfficer();
   const action = str(fd, 'action') as LifecycleAction;
   if (!(action in actionLabels)) back('/admin', 'Unknown action.');
+  if (action.startsWith('reset') && str(fd, 'confirm') !== 'RESET') back('/admin', 'Type RESET in capitals to confirm.');
   let payload = '';
   if (action === 'extend') {
     const d = fromLocalInput(str(fd, 'closes_at'));

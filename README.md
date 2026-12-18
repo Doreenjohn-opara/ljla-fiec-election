@@ -35,6 +35,8 @@ So FIEC can see **who has collected a code** (to chase turnout), but nobody, inc
 - `Yes ÷ all ballots cast`
 - `Yes ÷ all eligible voters`: the strictest option.
 
+**Test runs:** after a mock election, go to *Dashboard → Reset the election* (type `RESET`; needs a second officer when two approvals are on). *Reset votes and codes* keeps the ballot and voter roll; *Full reset* clears those too. The team and audit log are always kept. Resetting is blocked while voting is open.
+
 **Ties** between candidates are shown as "Tie: FIEC to resolve under the election rules". Write your tie-break rule into the election rules in advance.
 
 Every admin action goes into a hash-chained **audit log** (admin → *Audit log*). The page re-checks the chain each time it loads and warns if any entry was edited or deleted.

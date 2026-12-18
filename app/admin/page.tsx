@@ -95,6 +95,30 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           </div>
         </div>
       )}
+
+      {officer && phase !== 'open' && (
+        <details className="card" style={{ borderColor: '#f3c2c2' }}>
+          <summary style={{ color: 'var(--red)' }}>Reset the election (for test runs)</summary>
+          <div className="stack" style={{ marginTop: '.75rem' }}>
+            <p className="small" style={{ margin: 0 }}>
+              Use this after a mock election to start again. The <b>FIEC team</b> and the <b>audit log</b> are always kept, and the reset is recorded in the log.
+              {e.approvals_required > 1 && ' A second officer must approve it on this dashboard.'}
+            </p>
+            <ul className="small" style={{ margin: 0 }}>
+              <li><b>Reset votes and codes:</b> deletes all ballots, receipts and voting codes, and unlocks the election. Candidates, voter roll and settings stay, so you can run another test straight away.</li>
+              <li><b>Full reset:</b> also deletes all positions, candidates and the voter roll, and clears the voting times and threshold.</li>
+            </ul>
+            <p className="alert small" style={{ margin: 0 }}>This cannot be undone. Download any results or ballot files you want to keep first.</p>
+            {(['reset_votes', 'reset_all'] as const).map((a) => (
+              <form key={a} action={requestAction} className="row">
+                <input type="hidden" name="action" value={a} />
+                <input name="confirm" placeholder="Type RESET" autoComplete="off" required style={{ maxWidth: 150 }} />
+                <button className="btn danger">{actionLabels[a]}</button>
+              </form>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }
