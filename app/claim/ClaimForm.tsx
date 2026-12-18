@@ -45,7 +45,7 @@ export default function ClaimForm() {
   }
 
   return (
-    <form action={action} className="stack">
+    <form action={action} className="stack" data-nobusy>
       <div className="steps"><span>Sign in</span><span className="on">Your code</span><span>Ballot</span><span>Receipt</span></div>
       <h1>Get your voting code</h1>
       <p>You&apos;re on the voter roll. You&apos;ll now get a private, one-time voting code.</p>

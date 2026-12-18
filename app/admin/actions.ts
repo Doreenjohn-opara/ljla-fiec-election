@@ -84,18 +84,25 @@ export async function saveCandidate(fd: FormData) {
   const position_id = Number(str(fd, 'position_id'));
   const name = str(fd, 'name');
   const manifesto = str(fd, 'manifesto').slice(0, 2000);
-  const photo = str(fd, 'photo_url');
+  const photo = str(fd, 'photo_data');
+  const removePhoto = str(fd, 'photo_remove') === '1';
   if (!name) back('/admin/setup', 'Enter the candidate’s name.');
-  if (photo && !/^https:\/\//.test(photo)) back('/admin/setup', 'Photo link must start with https://');
+  // The browser crops and shrinks photos to a 320px JPEG before upload; reject anything else.
+  if (photo && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length > 400_000)) {
+    back('/admin/setup', 'That photo could not be used. Please choose another image.');
+  }
   await tx(async (query) => {
     if (id) {
-      await query('update candidates set name=$1, manifesto=$2, photo_url=$3 where id=$4', [name, manifesto, photo, id]);
-      await audit(query, a.email, 'candidate.update', name);
+      await query('update candidates set name=$1, manifesto=$2 where id=$3', [name, manifesto, id]);
+      if (photo || removePhoto) {
+        await query('update candidates set photo_data=$1, photo_rev=photo_rev+1 where id=$2', [removePhoto ? '' : photo, id]);
+      }
+      await audit(query, a.email, 'candidate.update', name + (photo ? ' (new photo)' : removePhoto ? ' (photo removed)' : ''));
     } else {
       const [p] = await query<{ name: string }>('select name from positions where id=$1', [position_id]);
       if (!p) return;
-      await query('insert into candidates (position_id, name, manifesto, photo_url) values ($1,$2,$3,$4)', [position_id, name, manifesto, photo]);
-      await audit(query, a.email, 'candidate.add', `${name} for ${p.name}`);
+      await query('insert into candidates (position_id, name, manifesto, photo_data, photo_rev) values ($1,$2,$3,$4,1)', [position_id, name, manifesto, photo]);
+      await audit(query, a.email, 'candidate.add', `${name} for ${p.name}${photo ? ' (with photo)' : ''}`);
     }
   });
   back('/admin/setup', `Saved ${name}.`, 'ok');

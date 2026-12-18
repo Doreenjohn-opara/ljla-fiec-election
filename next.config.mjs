@@ -2,6 +2,8 @@
 const nextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   poweredByHeader: false,
+  // The embedded test database (several MB) is only for local runs; keep it out of the deployed functions.
+  outputFileTracingExcludes: { '*': ['node_modules/@electric-sql/pglite/**'] },
   async headers() {
     return [{
       source: '/:path*',

@@ -66,7 +66,7 @@ export default function Ballot({ positions, closesAt }: { positions: Pos[]; clos
 
   if (step === 'code') {
     return (
-      <form className="card stack" onSubmit={checkCode}>
+      <form className="card stack" onSubmit={checkCode} data-nobusy>
         {steps}
         <h1>Enter your voting code</h1>
         <label>Voting code

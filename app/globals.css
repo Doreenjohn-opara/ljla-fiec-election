@@ -113,3 +113,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .grid.stats { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 520px) { .grid.stats .card { padding: .8rem; } .stat b { font-size: 1.4rem; } .stat span { font-size: .75rem; } }
+
+/* Instant feedback while the server works (see BusyFeedback) */
+button[data-busy] { position: relative; color: transparent !important; cursor: progress; }
+button[data-busy]::after { content: ''; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.55); border-top-color: #fff; animation: spin .7s linear infinite; }
+.btn.secondary[data-busy]::after, .linkbtn[data-busy]::after { border-color: rgba(25,102,36,.3); border-top-color: var(--green); }
+html.is-busy::before { content: ''; position: fixed; top: 0; left: 0; height: 3px; z-index: 1000; background: var(--gold); animation: busybar 1.6s ease-out forwards; box-shadow: 0 0 6px rgba(244,180,0,.6); }
+html.is-busy, html.is-busy * { cursor: progress; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes busybar { from { width: 0; } to { width: 85%; } }

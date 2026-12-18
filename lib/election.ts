@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHash, createHmac, randomBytes, randomInt } from 'crypto';
+import { cache } from 'react';
 import { q, type Query } from './db';
 import { secretBytes } from './session';
 
@@ -17,9 +18,14 @@ export type Phase = 'setup' | 'upcoming' | 'open' | 'closed' | 'published';
 export type Position = { id: number; name: string; sort: number };
 export type Candidate = { id: number; position_id: number; name: string; manifesto: string; photo_url: string };
 
-export async function getElection(query: Query = q): Promise<Election> {
+async function loadElection(query: Query): Promise<Election> {
   const [e] = await query('select * from election where id = 1');
   return { ...e, threshold_pct: Number(e.threshold_pct), approvals_required: Number(e.approvals_required) };
+}
+// Outside a transaction, read once per request and share the result across the layout and page.
+const cachedElection = cache(() => loadElection(q));
+export function getElection(query?: Query): Promise<Election> {
+  return query ? loadElection(query) : cachedElection();
 }
 
 export function phaseOf(e: Election, now = new Date()): Phase {
@@ -31,10 +37,19 @@ export function phaseOf(e: Election, now = new Date()): Phase {
   return 'open';
 }
 
-export async function getBallotDefinition(query: Query = q) {
-  const positions = await query<Position>('select * from positions order by sort, id');
-  const candidates = await query<Candidate>('select * from candidates order by id');
+async function loadBallotDefinition(query: Query) {
+  const [positions, candidates] = await Promise.all([
+    query<Position>('select * from positions order by sort, id'),
+    // Photos are served from /api/photo, so pages never carry the image data itself.
+    query<Candidate>(`select id, position_id, name, manifesto,
+       case when photo_data <> '' then '/api/photo/' || id || '?v=' || photo_rev else '' end as photo_url
+       from candidates order by id`),
+  ]);
   return positions.map((p) => ({ ...p, candidates: candidates.filter((c) => c.position_id === p.id) }));
+}
+const cachedBallot = cache(() => loadBallotDefinition(q));
+export function getBallotDefinition(query?: Query) {
+  return query ? loadBallotDefinition(query) : cachedBallot();
 }
 export type BallotPosition = Awaited<ReturnType<typeof getBallotDefinition>>[number];
 
@@ -96,14 +111,14 @@ export type PositionResult = {
 };
 
 export async function computeResults() {
-  const e = await getElection();
-  const def = await getBallotDefinition();
-  const [{ n: eligible }] = await q<{ n: number }>('select count(*)::int as n from voters');
-  const [{ n: ballots }] = await q<{ n: number }>('select count(*)::int as n from receipts');
-  const [{ n: issued }] = await q<{ n: number }>('select count(*)::int as n from voters where code_issued');
-  const rows = await q<{ position_id: number; candidate_id: number | null; choice: string; n: number }>(
+  const [e, def, [{ eligible, issued }], [{ ballots }], rows] = await Promise.all([
+    getElection(),
+    getBallotDefinition(),
+    q<{ eligible: number; issued: number }>('select count(*)::int as eligible, count(*) filter (where code_issued)::int as issued from voters'),
+    q<{ ballots: number }>('select count(*)::int as ballots from receipts'),
+    q<{ position_id: number; candidate_id: number | null; choice: string; n: number }>(
     'select position_id, candidate_id, choice, count(*)::int as n from votes group by 1,2,3',
-  );
+  )]);
   const count = (pid: number, choice: string, cid?: number) =>
     rows.filter((r) => r.position_id === pid && r.choice === choice && (cid === undefined || r.candidate_id === cid)).reduce((a, r) => a + r.n, 0);
 

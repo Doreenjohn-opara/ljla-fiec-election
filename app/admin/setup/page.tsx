@@ -1,5 +1,6 @@
 import Avatar from '@/components/Avatar';
 import Flash from '@/components/Flash';
+import PhotoInput from '@/components/PhotoInput';
 import { basisLabel, getBallotDefinition, getElection, toLocalInput } from '@/lib/election';
 import { getAdmin } from '@/lib/session';
 import { addPosition, deleteCandidate, deletePosition, movePosition, saveCandidate, saveSettings } from '../actions';
@@ -68,7 +69,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                     <input type="hidden" name="id" value={c.id} />
                     <label>Name<input name="name" defaultValue={c.name} required /></label>
                     <label>Manifesto<textarea name="manifesto" defaultValue={c.manifesto} style={{ fontFamily: 'inherit' }} maxLength={2000} /></label>
-                    <label>Photo link (https://…)<input name="photo_url" defaultValue={c.photo_url} /></label>
+                    <PhotoInput current={c.photo_url} />
                     {editable && <div className="row"><button className="btn small">Save</button></div>}
                   </fieldset>
                 </form>
@@ -82,7 +83,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                   <input type="hidden" name="position_id" value={p.id} />
                   <label>Name<input name="name" required /></label>
                   <label>Manifesto<textarea name="manifesto" style={{ fontFamily: 'inherit' }} maxLength={2000} /></label>
-                  <label>Photo link (https://…, optional)<input name="photo_url" /></label>
+                  <PhotoInput />
                   <button className="btn small">Add candidate</button>
                 </form>
               </details>

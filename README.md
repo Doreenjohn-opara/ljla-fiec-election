@@ -22,7 +22,7 @@ So FIEC can see **who has collected a code** (to chase turnout), but nobody, inc
 
 1. **Setup** (admin → *Ballot & settings*, *Voter roll*, *Team*)
    - Set the title, voting open and close times (Lagos time), and the **unopposed threshold**. For example, 50% with "Yes ÷ (Yes + No)".
-   - Add the positions and candidates, with manifesto and an optional photo link. A position with one candidate automatically becomes a Yes / No vote.
+   - Add the positions and candidates, with a manifesto and an optional photo. Upload any image; it is cropped and shrunk in the browser before saving. A position with one candidate automatically becomes a Yes / No vote.
    - Import the 31 voters: paste or upload `email, full name` rows. Only @ljla.academy addresses are accepted.
    - Add a second **officer**, and **observers** (e.g. one agent per candidate). Observers get read-only access.
 2. **Lock & schedule** (Dashboard). One officer requests it and a second officer approves. This freezes the ballot, the roll and the settings, and publishes the candidate list.

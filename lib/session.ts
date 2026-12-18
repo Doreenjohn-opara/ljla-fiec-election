@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { q } from './db';
@@ -38,7 +39,7 @@ export async function createSession(s: Session) {
   });
 }
 
-export async function getSession(): Promise<Session | null> {
+export const getSession = cache(async (): Promise<Session | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
@@ -47,7 +48,7 @@ export async function getSession(): Promise<Session | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function destroySession() {
   (await cookies()).delete(COOKIE);
@@ -61,12 +62,12 @@ export async function getRole(email: string): Promise<Role | null> {
   return rows[0]?.role ?? null;
 }
 
-export async function getAdmin(): Promise<(Session & { role: Role }) | null> {
+export const getAdmin = cache(async (): Promise<(Session & { role: Role }) | null> => {
   const s = await getSession();
   if (!s) return null;
   const role = await getRole(s.email);
   return role ? { ...s, role } : null;
-}
+});
 
 export async function requireOfficer() {
   const a = await getAdmin();

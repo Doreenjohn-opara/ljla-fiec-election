@@ -4,6 +4,7 @@ import 'server-only';
 export type Query = <T = any>(sql: string, params?: unknown[]) => Promise<T[]>;
 type Db = { query: Query; tx: <R>(fn: (q: Query) => Promise<R>) => Promise<R> };
 
+const SCHEMA_VERSION = '2';
 const SCHEMA = `
 create table if not exists election (
   id int primary key default 1 check (id = 1),
@@ -89,7 +90,26 @@ alter table receipts enable row level security;
 alter table admins enable row level security;
 alter table pending_actions enable row level security;
 alter table audit_log enable row level security;
+-- v2: uploaded candidate photos (small JPEGs stored in the database)
+alter table candidates add column if not exists photo_data text not null default '';
+alter table candidates add column if not exists photo_rev int not null default 0;
+
+create table if not exists app_meta (key text primary key, value text not null);
+alter table app_meta enable row level security;
+insert into app_meta (key, value) values ('schema', '${SCHEMA_VERSION}')
+  on conflict (key) do update set value = excluded.value;
 `;
+
+/** Runs the schema only when it has changed, so cold starts skip about 25 statements and their table locks. */
+async function ensureSchema(run: (sql: string) => Promise<unknown>, read: (sql: string) => Promise<{ value: string }[]>) {
+  try {
+    const rows = await read("select value from app_meta where key = 'schema'");
+    if (rows[0]?.value === SCHEMA_VERSION) return;
+  } catch {
+    // app_meta does not exist yet: first run.
+  }
+  await run(SCHEMA);
+}
 
 async function createDb(): Promise<Db> {
   const url = process.env.DATABASE_URL;
@@ -98,7 +118,7 @@ async function createDb(): Promise<Db> {
     const local = /localhost|127\.0\.0\.1/.test(url);
     const pool = new Pool({ connectionString: url, max: 3, ssl: local ? undefined : { rejectUnauthorized: false } });
     const query: Query = async (sql, params) => (await pool.query(sql, params as any[])).rows;
-    await pool.query(SCHEMA);
+    await ensureSchema((s) => pool.query(s), async (s) => (await pool.query(s)).rows);
     return {
       query,
       async tx(fn) {
@@ -124,7 +144,7 @@ async function createDb(): Promise<Db> {
   const dir = process.env.PGLITE_DIR || './.data/pglite';
   (await import('fs')).mkdirSync(dir, { recursive: true });
   const pg = new PGlite(dir);
-  await pg.exec(SCHEMA);
+  await ensureSchema((s) => pg.exec(s), async (s) => (await pg.query<{ value: string }>(s)).rows);
   const query: Query = async (sql, params) => (await pg.query(sql, params as any[])).rows as any[];
   return {
     query,

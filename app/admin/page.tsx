@@ -13,14 +13,16 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const admin = await getAdmin();
   if (!admin) return null;
   const officer = admin.role === 'officer';
-  const e = await getElection();
+  const [e, [{ eligible, issued }], [{ cast }], pending, def] = await Promise.all([
+    getElection(),
+    q<{ eligible: number; issued: number }>(
+      'select count(*)::int as eligible, count(*) filter (where code_issued)::int as issued from voters'),
+    q<{ cast: number }>('select count(*)::int as cast from receipts'),
+    q<{ id: number; action: LifecycleAction; payload: string; requested_by: string; requested_at: Date }>(
+      "select * from pending_actions where status='pending' order by id"),
+    getBallotDefinition(),
+  ]);
   const phase = phaseOf(e);
-  const [{ eligible, issued }] = await q<{ eligible: number; issued: number }>(
-    'select count(*)::int as eligible, count(*) filter (where code_issued)::int as issued from voters');
-  const [{ cast }] = await q<{ cast: number }>('select count(*)::int as cast from receipts');
-  const pending = await q<{ id: number; action: LifecycleAction; payload: string; requested_by: string; requested_at: Date }>(
-    "select * from pending_actions where status='pending' order by id");
-  const def = await getBallotDefinition();
 
   const checklist = [
     { done: !!(e.opens_at && e.closes_at), text: 'Voting times set' },

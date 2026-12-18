@@ -3,6 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Rubik } from 'next/font/google';
 import './globals.css';
+import { Suspense } from 'react';
+import BusyFeedback from '@/components/BusyFeedback';
 
 const rubik = Rubik({ subsets: ['latin'], display: 'swap' });
 
@@ -18,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={rubik.className}>
+        <Suspense fallback={null}><BusyFeedback /></Suspense>
         <header className="topbar">
           <Link href="/" className="brand">
             <Image src="/ljla-logo.png" alt="LJLA logo" width={44} height={44} priority />
