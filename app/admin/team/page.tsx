@@ -17,11 +17,11 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ o
       <div className="card">
         <h2>FIEC team</h2>
         <p className="muted small"><b>Officers</b> run the election. <b>Observers</b> (e.g. one agent per candidate) get read-only access to the dashboard, voter roll, results and audit log. Nobody who is standing for election should be on this list.</p>
-        <table><thead><tr><th>Email</th><th>Role</th><th>Added by</th>{officer && <th />}</tr></thead><tbody>
-          {boot.map((b) => <tr key={b}><td>{b}</td><td><span className="pill">officer</span></td><td className="muted small">server configuration</td>{officer && <td />}</tr>)}
+        <table className="rtable"><thead><tr><th>Email</th><th>Role</th><th>Added by</th>{officer && <th />}</tr></thead><tbody>
+          {boot.map((b) => <tr key={b}><td className="lead break">{b}</td><td data-label="Role"><span className="pill">officer</span></td><td data-label="Added by" className="muted small">server configuration</td>{officer && <td className="hide-m" />}</tr>)}
           {team.filter((t) => !boot.includes(t.email)).map((t) => (
-            <tr key={t.email}><td>{t.email}</td><td><span className={`pill ${t.role === 'observer' ? 'navy' : ''}`}>{t.role}</span></td><td className="muted small">{t.added_by}</td>
-              {officer && <td>{t.email !== admin.email && <form action={removeAdmin}><input type="hidden" name="email" value={t.email} /><button className="linkbtn small">Remove</button></form>}</td>}</tr>
+            <tr key={t.email}><td className="lead break">{t.email}</td><td data-label="Role"><span className={`pill ${t.role === 'observer' ? 'navy' : ''}`}>{t.role}</span></td><td data-label="Added by" className="muted small break">{t.added_by}</td>
+              {officer && <td className="act">{t.email !== admin.email && <form action={removeAdmin}><input type="hidden" name="email" value={t.email} /><button className="btn secondary small">Remove</button></form>}</td>}</tr>
           ))}
         </tbody></table>
       </div>

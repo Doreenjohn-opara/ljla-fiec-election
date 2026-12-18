@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import AdminNav from '@/components/AdminNav';
 import { getAdmin, getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -27,18 +27,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
   return (
     <main>
-      <div className="spread no-print" style={{ marginBottom: '.75rem' }}>
-        <div><span className="pill navy">FIEC Admin</span> <span className="muted small">{admin.email} · {admin.role === 'officer' ? 'Officer' : 'Observer (read-only)'}</span></div>
-        <form action="/auth/signout" method="post"><button className="linkbtn small">Sign out</button></form>
+      <div className="admin-bar no-print">
+        <span className="pill navy">FIEC Admin</span>
+        <span className="who muted small">{admin.email} · {admin.role === 'officer' ? 'Officer' : 'Observer (read-only)'}</span>
+        <form action="/auth/signout" method="post"><button className="btn secondary small">Sign out</button></form>
       </div>
-      <nav className="admin-nav">
-        <Link href="/admin">Dashboard</Link>
-        <Link href="/admin/setup">Ballot &amp; settings</Link>
-        <Link href="/admin/voters">Voter roll</Link>
-        <Link href="/admin/results">Results</Link>
-        <Link href="/admin/audit">Audit log</Link>
-        <Link href="/admin/team">Team</Link>
-      </nav>
+      <AdminNav />
       {children}
     </main>
   );

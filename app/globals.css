@@ -122,3 +122,64 @@ html.is-busy::before { content: ''; position: fixed; top: 0; left: 0; height: 3p
 html.is-busy, html.is-busy * { cursor: progress; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes busybar { from { width: 0; } to { width: 85%; } }
+
+/* ---------- Admin: header strip and one-row menu ---------- */
+.admin-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.admin-bar .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-nav { display: flex; gap: .4rem; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  position: sticky; top: 0; z-index: 20; background: var(--bg); padding: .5rem 0; margin: 0 0 1rem; }
+.admin-nav::-webkit-scrollbar { display: none; }
+.admin-nav a { flex: none; white-space: nowrap; }
+.admin-nav a[aria-current="page"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+.hide-d { display: none; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  main { padding: 1rem .85rem 2.5rem; }
+  .card { padding: 1rem; border-radius: 12px; }
+  h1 { font-size: 1.45rem; }
+  .topbar { padding: .5rem .85rem; }
+  .admin-nav { margin-left: -.85rem; margin-right: -.85rem; padding-left: .85rem; padding-right: .85rem; }
+  .admin-nav a { padding: .55rem .9rem; }
+
+  /* Stop iOS zooming in when a field is tapped: fields need 16px text. */
+  input, select, textarea { font-size: 16px; }
+
+  /* Forms laid out in a row become a column, with full-width fields and buttons. */
+  form.row, .card.row { flex-direction: column; align-items: stretch; }
+  form.row > *, .card.row > * { max-width: none !important; width: 100%; min-width: 0 !important; }
+  .btn { min-height: 48px; }
+  .btn.small { min-height: 40px; padding: .5rem .9rem; }
+
+  /* Tables become a stack of cards: each row a card, each cell "label: value". */
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
+  .rtable tr { border: 1px solid var(--line); border-radius: 12px; padding: .75rem .85rem; margin-bottom: .6rem; background: #fff; }
+  .rtable td { border: 0; padding: .15rem 0; }
+  .rtable td[data-label] { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; }
+  .rtable td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: .8rem; flex: none; }
+  .rtable td[data-label] { text-align: right; }
+  .rtable td.lead { font-weight: 600; color: var(--navy); padding-bottom: .35rem; }
+  .rtable td.act { padding-top: .5rem; text-align: right; }
+  .rtable td:empty, .hide-m { display: none !important; }
+  .hide-d { display: inline; }
+  .break { overflow-wrap: anywhere; }
+  .card.scroll { padding: .75rem; background: transparent; border: 0; box-shadow: none; }
+
+  /* Ballot setup: position tools on their own line, full-width save. */
+  section.card .spread > .row { width: 100%; }
+  section.card .spread > .row form { flex: 1; }
+  section.card .spread > .row .btn { width: 100%; }
+  section.card .spread > .row form:has(button[aria-label]) { flex: none; }
+  section.card .spread > .row form:has(button[aria-label]) .btn { width: 48px; font-size: 1.1rem; }
+  details form .btn.small { width: 100%; }
+  details summary { padding: .35rem 0; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▸"; color: var(--green); width: 1em; flex: none; }
+  details[open] > summary::before { content: "▾"; }
+  .linkbtn { padding: .6rem 0; display: inline-block; }
+
+  /* Results tables stay as tables but tighten up. */
+  th, td { padding: .5rem .35rem; }
+}

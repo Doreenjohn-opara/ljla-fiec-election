@@ -30,13 +30,13 @@ export default async function Voters({ searchParams }: { searchParams: Promise<{
       <div className="card">
         <div className="spread"><h2 style={{ margin: 0 }}>Voter roll ({voters.length})</h2><a className="btn secondary small" href="/api/export/voters">Export CSV</a></div>
         <p className="muted small">&ldquo;Code collected&rdquo; shows who has taken a voting code. Whether that code was used, and how, cannot be traced back to the voter.</p>
-        <div className="scroll"><table>
+        <div className="scroll"><table className="rtable">
           <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Code collected</th>{editable && <th />}</tr></thead>
           <tbody>
             {voters.map((v, i) => (
-              <tr key={v.email}><td className="muted">{i + 1}</td><td>{v.full_name || <span className="muted">—</span>}</td><td>{v.email}</td>
-                <td>{v.code_issued ? <span className="pill">Yes</span> : <span className="muted">No</span>}</td>
-                {editable && <td><form action={removeVoter}><input type="hidden" name="email" value={v.email} /><button className="linkbtn small">Remove</button></form></td>}</tr>
+              <tr key={v.email}><td className="muted hide-m">{i + 1}</td><td className="lead">{v.full_name || <span className="muted">—</span>}</td><td data-label="Email" className="break">{v.email}</td>
+                <td data-label="Code collected">{v.code_issued ? <span className="pill">Yes</span> : <span className="muted">No</span>}</td>
+                {editable && <td className="act"><form action={removeVoter}><input type="hidden" name="email" value={v.email} /><button className="btn secondary small">Remove</button></form></td>}</tr>
             ))}
           </tbody>
         </table></div>

@@ -12,9 +12,9 @@ export default async function Audit() {
         {ok ? <p className="ok">✅ Chain intact: all {rows.length} entries verified.</p> : <p className="alert">⚠️ Chain broken at entry #{brokenAt}. The log may have been tampered with. Inform all observers.</p>}
       </div>
       <div className="card scroll">
-        <table><thead><tr><th>#</th><th>When</th><th>Who</th><th>Action</th><th>Details</th><th>Fingerprint</th></tr></thead><tbody>
+        <table className="rtable"><thead><tr><th>#</th><th>When</th><th>Who</th><th>Action</th><th>Details</th><th>Fingerprint</th></tr></thead><tbody>
           {[...rows].reverse().map((r) => (
-            <tr key={r.id}><td>{r.id}</td><td className="small">{fmt(r.at)}</td><td className="small">{r.actor}</td><td><code>{r.action}</code></td><td className="small">{r.details}</td><td><code className="small muted">{r.hash.slice(0, 10)}</code></td></tr>
+            <tr key={r.id}><td className="lead"><span className="hide-d"><code>{r.action}</code> </span><span className="muted small">#{r.id}</span></td><td data-label="When" className="small">{fmt(r.at)}</td><td data-label="Who" className="small break">{r.actor}</td><td className="hide-m"><code>{r.action}</code></td><td data-label="Details" className="small">{r.details}</td><td data-label="Fingerprint"><code className="small muted">{r.hash.slice(0, 10)}</code></td></tr>
           ))}
         </tbody></table>
       </div>
