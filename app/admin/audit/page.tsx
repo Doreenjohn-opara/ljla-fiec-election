@@ -1,6 +1,8 @@
 import { fmt, verifyAuditChain } from '@/lib/election';
+import { getAdmin } from '@/lib/session';
 
 export default async function Audit() {
+  if (!(await getAdmin())) return null;
   const { ok, brokenAt, rows } = await verifyAuditChain();
   return (
     <div className="stack">

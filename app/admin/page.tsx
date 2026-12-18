@@ -9,7 +9,9 @@ type SP = Promise<{ ok?: string; err?: string }>;
 
 export default async function Dashboard({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const admin = (await getAdmin())!;
+  // Each page checks access itself: the layout's check alone does not stop this page from rendering.
+  const admin = await getAdmin();
+  if (!admin) return null;
   const officer = admin.role === 'officer';
   const e = await getElection();
   const phase = phaseOf(e);

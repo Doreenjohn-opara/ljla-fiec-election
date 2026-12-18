@@ -6,7 +6,9 @@ import { addPosition, deleteCandidate, deletePosition, movePosition, saveCandida
 
 export default async function Setup({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
-  const admin = (await getAdmin())!;
+  // Each page checks access itself: the layout's check alone does not stop this page from rendering.
+  const admin = await getAdmin();
+  if (!admin) return null;
   const e = await getElection();
   const editable = admin.role === 'officer' && e.status === 'setup';
   const def = await getBallotDefinition();

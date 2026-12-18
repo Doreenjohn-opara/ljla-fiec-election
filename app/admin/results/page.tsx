@@ -1,8 +1,10 @@
 import ResultsView from '@/components/ResultsView';
 import PrintButton from '@/components/PrintButton';
 import { computeResults, fmt, getElection, phaseOf } from '@/lib/election';
+import { getAdmin } from '@/lib/session';
 
 export default async function AdminResults() {
+  if (!(await getAdmin())) return null;
   const e = await getElection();
   const phase = phaseOf(e);
   if (phase !== 'closed' && phase !== 'published') {

@@ -5,7 +5,9 @@ import { addAdmin, removeAdmin } from '../actions';
 
 export default async function Team({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
-  const admin = (await getAdmin())!;
+  // Each page checks access itself: the layout's check alone does not stop this page from rendering.
+  const admin = await getAdmin();
+  if (!admin) return null;
   const officer = admin.role === 'officer';
   const team = await q<{ email: string; role: string; added_by: string }>('select * from admins order by role, email');
   const boot = (process.env.FIEC_OFFICERS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
